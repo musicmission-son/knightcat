@@ -1,5 +1,4 @@
 # Public checks: every push and pull request is built and tested on macOS, Windows and Linux.
-# Nothing is uploaded - official signed installers are made separately by Knightsnare.
 name: Build and test
 
 on:
@@ -58,3 +57,17 @@ jobs:
             unzip -o -q pv.zip && chmod +x pluginval
             xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --skip-gui-tests "$V"
           fi
+
+      - name: Find plugins
+        shell: bash
+        run: |
+          echo "Listing built artefacts:"
+          find build -maxdepth 4 -type d \( -name '*.vst3' -o -name '*.component' \) -print
+          find build -maxdepth 4 -type f -name '*.exe' -print
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Knightcat-${{ matrix.os }}
+          path: build/Knightcat_artefacts/Release/
+          if-no-files-found: error
